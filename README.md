@@ -1,0 +1,2 @@
+# NeteaseDynamic-Avatar-and-Playlistcover
+一个浏览器控制台脚本，可以让用户将动态头像和动态音乐列表封面上传到网易云音乐
