@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>网易云动态头像&amp;歌单封面</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="header">
+    <img class="brand" src="icon.png" alt="">
+    <h1>网易云动态头像&amp;歌单封面</h1>
+    <button id="github" class="subtle header-github">GitHub</button>
+    <span id="account" class="account">未登录</span>
+  </header>
+  <main>
+    <section class="card auth">
+      <div class="section-head"><h2>扫码登录</h2><button id="refresh" class="subtle">刷新</button></div>
+      <div class="qr-box"><img id="qr" alt="网易云官网登录二维码" hidden><span id="qr-placeholder">正在加载二维码…</span></div>
+      <p id="login-status" class="hint" aria-live="polite">用网易云音乐 App 扫码，在手机上确认</p>
+      <button id="browser-login" class="secondary">在网易云官网窗口登录</button>
+      <button id="logout" class="subtle" hidden>退出登录</button>
+    </section>
+    <section class="card media">
+      <div class="section-head"><h2>动图转换</h2><button id="pick" class="secondary">选择动图</button></div>
+      <div class="preview"><img id="preview" alt="当前图片预览" hidden><span id="preview-placeholder">选择 GIF、WebP、PNG 或 JPEG</span></div>
+      <p id="file-info" class="hint" aria-live="polite">支持 GIF、动画 WebP 和 APNG</p>
+      <div class="options">
+        <label>最长边 <select id="size"><option value="0">原尺寸</option><option value="120">120 px</option><option value="240" selected>240 px</option><option value="320">320 px</option><option value="480">480 px</option><option value="640">640 px</option></select></label>
+        <label>画质 <input id="quality" type="range" min="25" max="100" value="78"><output id="quality-value">78</output></label>
+        <label><input id="square" type="checkbox" checked> 补边成方形</label>
+      </div>
+      <div class="row"><button id="convert" class="primary" disabled>转换为 WebP</button><button id="save" class="secondary" disabled>另存为</button></div>
+      <p id="media-status" class="hint" aria-live="polite"></p>
+    </section>
+    <section class="card publish">
+      <div class="section-head"><h2>上传到网易云</h2></div>
+      <fieldset>
+        <legend>上传位置</legend>
+        <label><input type="radio" name="target" value="avatar" checked> 头像</label>
+        <label><input type="radio" name="target" value="playlist"> 歌单封面</label>
+      </fieldset>
+      <div id="playlists" hidden>
+        <label for="playlist-list">我的歌单</label>
+        <select id="playlist-list"><option value="">选择歌单</option></select>
+        <label for="playlist-input">歌单链接或 ID</label>
+        <div class="row"><input id="playlist-input" type="text" placeholder="粘贴链接或输入 ID"><button id="lookup" class="secondary">识别</button></div>
+        <div id="chosen" class="chosen" hidden><img id="cover" alt="" hidden><span id="playlist-name"></span></div>
+      </div>
+      <button id="upload" class="primary" disabled>上传动图</button>
+      <p id="upload-status" class="hint" aria-live="polite">登录并选择一张动画 WebP</p>
+    </section>
+    <section class="card history">
+      <div class="section-head"><h2>运行日志</h2><button id="clear" class="subtle">清空</button></div>
+      <ol id="logs" aria-live="polite"></ol>
+    </section>
+  </main>
+  <dialog id="first-use" closedby="none" aria-labelledby="notice-title" aria-describedby="notice-text">
+    <h2 id="notice-title">首次使用说明</h2>
+    <div id="notice-text">
+      <p><strong>本程序完全免费，禁止倒卖。</strong></p>
+      <p>请勿出售激活码、收取授权费或将本程序捆绑销售。本程序由第三方开发，与网易云音乐官方无关。</p>
+    </div>
+    <p id="notice-status" class="hint" role="status" hidden></p>
+    <div class="notice-actions">
+      <button id="notice-github" class="secondary">查看原项目 GitHub</button>
+      <button id="notice-accept" class="primary" autofocus>我知道了</button>
+    </div>
+  </dialog>
+</body>
+</html>
