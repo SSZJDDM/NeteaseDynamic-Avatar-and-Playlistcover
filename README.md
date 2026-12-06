@@ -1,164 +1,126 @@
-# NeteaseDynamic-Avatar-and-Playlistcover
-网易云动态头像 & 歌单封面 Console 脚本
-基于 yuan-dev39/netease-dynamic-avatar 修改的独立浏览器 Console 脚本集。
+# 网易云动态头像 & 歌单封面（桌面端）
 
-无需安装 Node、Python 或浏览器扩展：登录网易云网页版，按 F12 打开 Console，粘贴脚本即可。
+一个 Windows 桌面小工具：把 **GIF / 动画 WebP** 设成网易云音乐的**动态头像**和**动态歌单封面**，不用再打开浏览器、按 F12、往 Console 里粘脚本。
 
-仅用于自己的账号，或已明确授权的账号。本项目与网易云音乐官方无关。
+> 网页版上传会走服务端的 `/upload/img/op` 裁切接口，动图会被重编码成一张静态 JPEG。
+> 本工具跳过这一步：**原始动画 WebP 直传 NOS，再用原始 docId 调设置接口**，最后回读线上图片校验 `ANMF` 帧数。
 
-功能
-动态头像：把 WebP动图 设置为网易云头像，跳过网页版会破坏动画的裁切接口。
-动态歌单封面：把动画 WebP 设置为歌单封面，使用原始 docId 调用歌单封面接口。
-上传后回读封面字节，检查 RIFF / ANMF，确认动画帧数没有被压成静态图。
-纯浏览器脚本，不依赖本地服务器，不读取密码。
-文件
-代码块
+![界面截图](assets/screenshot.png)
 
+## 特性
 
-netease-dynamic-avatar-console/
-├── README.md
-├── LICENSE
-├── NOTICE.md
-├── .gitignore
-├── set-avatar-console.js
-└── set-playlist-cover.js
-set-avatar-console.js：动态头像脚本。
-set-playlist-cover.js：歌单动态封面脚本（实验性）。
-仓库不包含任何头像、封面图片或账号凭据。
+- **扫码登录**：软件内显示二维码，网易云音乐 App 扫一下即可；登录态保存在本机，换号前会自动退出旧会话。
+- **GIF → 动画 WebP**：尺寸可选「原始尺寸 / 240 / 400 / 640 / 800」，自动压到 5MB 以内，左上角缩略图按原帧率循环预览。
+- **已是 WebP 就原样上传**：不做二次编码，画质不损失。
+- **软件内歌单列表**：登录后直接列出你账号下的歌单（带封面缩略图），点「我的歌单（N）」可收起/展开；选中即显示名字、封面、歌曲数。
+- **任意歌单可识别**：粘贴歌单 ID 或编辑页链接，自动读取歌单名与封面。
+- **上传后自检**：回读线上图片，校验 `RIFF`/`WEBP` 与 `ANMF` 帧数，确认动图真的保住了。
 
-快速开始
-1. 准备动图
-务必先把 GIF 转成动画 WebP：
+## 环境要求
 
-头像：要求体积小于 5MB。
-歌单封面：要求体积小于 5MB。长宽比例不要过大，建议保持 1:1，最好不要超过约 1.25:1（否则可能会上传失败）。
-非方形封面会被裁切。
-静态图也能上传，但不会动；脚本会检查帧数。
-可以用上游的转换脚本：
+| 项 | 说明 |
+|---|---|
+| 系统 | Windows 10 / 11 |
+| 浏览器 | 系统自带 **Microsoft Edge**（后台无窗口运行，只用来取风控令牌 `checkToken`，不会弹窗口） |
+| Python | 3.10+（仅运行源码时需要） |
 
-代码块
+## 快速开始
 
+### 用打包好的程序
 
-python scripts/make_animated_webp.py input.gif avatar.webp --size 240 --quality 75
-脚本地址：make_animated_webp.py
+双击 `网易云动态头像-单文件.exe` 即可（首次启动 5–10 秒）。
 
-2. 设置动态头像
-打开 https://music.163.com 并登录。
+> 单文件版会在 exe 旁边自动建 `tmp` 解压运行，所以别放在 `C:\Program Files` 这类没有写权限的目录。
 
-停留在任意 music.163.com 页面。
+### 从源码运行
 
-按 F12 打开 Console。
+```bash
+pip install -r requirements.txt
+python app.py
+```
 
-如果浏览器提示禁止粘贴，先输入 <code>allow pasting</code> 并回车。
+## 使用
 
-打开 <code>set-avatar-console.js</code>，全选复制，粘贴到 Console，回车。
+1. **登录**：左侧出现二维码，用网易云音乐 App 右上角「扫一扫」并确认。
+   扫不上码时，点「扫不上码？用浏览器窗口扫码登录」，在弹出的 Edge 窗口里正常登录即可，状态会自动同步回来。
+2. **准备图片**：
+   - GIF：点「选择图片」→ 选输出尺寸 → 「转换成动画 WebP」；
+   - 已经是动画 WebP：选进来会显示「原文件模式」，直接上传即可。
+3. **上传**：
+   - 换头像：选「换头像」→ 点「上传」；
+   - 换歌单封面：选「换歌单封面」→ 选列表里的歌单（或粘贴 ID 识别）→ 点「上传」。
+   日志里出现 `回读 动画帧数=27` 就说明成功了。
+4. 刷新个人主页 / 编辑歌单页查看效果（客户端可能需要重开）。
 
-在文件选择器里选择动画 WebP。
+## 工作原理
 
-看到下面的日志即成功：
+```
+登录    GET  /api/login/qrcode/unikey?type=1
+        GET  /api/login/qrcode/client/login?key=…&type=1    → 800/801/802/803
 
-[动态头像] ✅ 头像已提交 [动态头像] 回读魔数=RIFF 动画帧数=27
+上传    POST /api/nos/token/alloc            → bucket / objectKey / token / docId
+        POST {nosup}/{bucket}/{objectKey}    → 原始动画 WebP 直传（x-nos-token）
+        POST /api/user/avatar/upload/v1      → imgid + checkToken        （头像）
+        POST /api/playlist/cover/update      → id + coverImgId / imgId   （歌单封面）
 
-刷新个人主页，或重开网易云客户端查看。
+校验    GET  线上图片 → 检查文件头 RIFF/WEBP 与 ANMF 块数量
+```
 
-3. 设置动态歌单封面
-登录 https://music.163.com，打开任意 music.163.com 页面。
+**关于 `checkToken`**：头像接口要求一个约 170 字符的风控令牌，由页面里的 `WM.getToken(RISK_KEY, cb)` 生成，
+纯 HTTP 无法复现，所以程序会用无头 Edge 打开网易云页面取一次令牌。其余所有请求都由本机程序直接发出，
+页面崩不崩都不影响登录、歌单和上传。
 
-F12 打开 Console，粘贴 <code>set-playlist-cover.js</code> 并回车。
+## 常见问题
 
-页面右下角出现「歌单动态封面」面板。
+| 现象 | 原因与处理 |
+|---|---|
+| 扫码后没反应 | 看日志：`等待扫码…(801)` → 手机没扫到；`已扫码，待确认(802)` → 手机没点确认；`已确认(803)` 但没登录 → Cookie 没取到，换「浏览器窗口扫码登录」 |
+| 换号扫不上 | 程序会在生成新码前自动退出旧会话；仍不行就点「退出登录」再扫 |
+| 日志提示 `checkToken 未获取` | 网易云轮换了风控 key，改 `netease.py` 顶部 `RISK_KEY` |
+| 提示「无法创建临时目录」 | 单文件版解压目录不可写：换到桌面/D 盘，或用文件夹版 |
+| 歌单封面在列表页是静的 | 列表/推荐位使用静态缩略图，这是网易云的显示策略；详情页、编辑页会动 |
+| 上传成功但只有 1 帧 | 源文件本身是静态的，或服务端二次编码，日志会打帧数 |
 
-输入歌单 ID，或直接粘贴歌单编辑页链接：
+## 项目结构
 
-3143833470 https://music.163.com/#/my/m/music/edit?id=3143833470
+```
+app.py              PySide6 界面与交互
+netease.py          登录 / 歌单接口 / NOS 直传 / 回读校验 / GIF→WebP
+cdp.py              极简 Chrome DevTools Protocol 客户端
+webjs.py            页面侧 JS 片段
+assets/style.qss    全部外观样式（改 UI 只改这个文件）
+assets/icon.*       图标
+README-UI.md        改 UI 的位置索引
+build.bat           一键打包
+```
 
-按回车，或点击「选择图片并上传」。
+## 打包
 
-在文件选择器里选择 640×640、接近 1:1 的动画 WebP。
+```bat
+:: 文件夹版
+pyinstaller --noconfirm --onedir --windowed --name "网易云动态头像" ^
+  --icon assets/icon.ico --add-data "assets;assets" app.py
 
-看到下面的日志即成功：
+:: 单文件版（解压目录放到 exe 旁边，避免 %TEMP% 不可写）
+pyinstaller --noconfirm --onefile --windowed --name "网易云动态头像-单文件" ^
+  --icon assets/icon.ico --add-data "assets;assets" --runtime-tmpdir tmp app.py
+```
 
-[歌单封面] 歌单 ID=3143833470 [歌单封面] 凭证 OK docId=... [歌单封面] NOS 上传 200 ... [歌单封面] 回读魔数=RIFF 动画帧数=27
+## 隐私与安全
 
-歌单封面脚本会依次尝试以下参数组合，以提高兼容性：
+- 只在 `music.163.com` 域名下使用 Cookie；不发往任何第三方。
+- 不读取账号密码；登录 Cookie 保存在本机 Edge 用户数据目录（Chromium 加密存储）。
+- 图片只上传到你自己的网易云 NOS 空间和对应的头像/歌单。
+- 仅用于自己的账号，或已获得明确授权的账号。
 
-代码块
+## 已知限制
 
+- 歌单封面会被服务端裁成方形，长宽比建议 ≤ 1.25:1，否则可能失败或被裁掉主体。
+- 短信验证码登录接口需要额外风控参数，纯接口方案不可行，目前只支持扫码。
+- 风控 key 会轮换，接口也可能变动，出现异常时以日志为准。
 
-coverImgId + checkToken
-coverImgId + csrf_token
-coverImgId
-imgId + checkToken
-imgId + csrf_token
-工作原理
-网页版头像和歌单封面在上传后都可能经过服务端裁切 / 重编码，动画 WebP 容易被压成静态 JPEG。
+## 许可与致谢
 
-两个脚本都采用同一条思路：
-
-代码块
-
-
-/api/nos/token/alloc
-→ 原始 WebP 字节直传 NOS
-→ 用原始 docId 调设置接口
-→ 回读图片字节，检查 RIFF / ANMF 帧数
-设置接口不同：
-
-头像：<code>/api/user/avatar/upload/v1</code>，参数 <code>imgid</code> + <code>checkToken</code>。
-歌单封面：<code>/api/playlist/cover/update</code>，参数 <code>id</code> + <code>coverImgId</code> / <code>imgId</code>。
-核心是跳过 <code>/upload/img/op</code> 这个会重编码图片的裁切接口。
-
-验证
-上传成功不等于动画保住了。脚本会自动回读封面 URL，检查：
-
-魔数是否为 <code>RIFF</code>
-WebP 块中是否有 <code>ANMF</code>
-帧数是否大于 1
-如果日志显示 <code>动画帧数=1</code> 或 <code>0</code>，说明服务端又压成了静态图，或者上传的不是多帧文件。
-
-限制
-歌单封面会被裁成方形：长宽比例不要过大；建议 1:1，最好不要超过约 1.25:1，否则可能会上传失败，长图或宽图也会丢失主体。脚本会在控制台打印实际尺寸和长宽比，比例过大时给出警告。
-歌单封面接口和参数可能随网易云版本变化，<code>set-playlist-cover.js</code> 属于实验性脚本。
-头像接口的风控 key 可能轮换；如果 <code>WM.getToken</code> 返回空，需要更新脚本里的 <code>RISK_KEY</code>。
-只支持自己创建或有编辑权限的歌单。
-不做账号密码处理，不绕过登录，不提供 cookie。
-常见问题
-报错 Cannot use import statement outside a module
-粘贴了 Python 文件，例如 <code>make_animated_webp.py</code> 或 <code>build_*.py</code>。浏览器 Console 只能粘贴这两个 <code>.js</code> 脚本。
-
-报错 File chooser dialog can only be shown with a user activation
-旧版脚本先用 <code>window.prompt()</code> 输入 ID，再打开文件选择器；prompt 会消耗浏览器用户手势。新版已改成页面内面板：输入 ID 后点击「选择图片并上传」，或按回车让文件选择器在同一个用户手势里打开。若仍被拦截，直接用鼠标点按钮。
-
-WM.getToken 返回空
-风控 key 可能轮换了。到 <code>pt_profile_update.js</code> 里搜索 <code>WM.getToken(</code>，把新的 key 填到脚本的 <code>RISK_KEY</code>。
-
-NOS 返回 4xx
-上传 token 过期（约 1 小时），重新运行脚本即可。
-
-封面还是静态
-先确认脚本日志里的帧数：
-
-帧数为 0/1：源文件不是多帧，或服务端重编码。
-帧数大于 1 但页面不动：显示位置使用了静态缩略图，属于客户端限制。
-docId 和 avatarImgId 不一致
-正常。服务端会派生头像图片 ID，以接口返回的 <code>avatarUrl</code> 为准。
-
-安全
-脚本只在 music.163.com 页面内请求上传凭证，不向第三方发送 cookie。
-不要把 <code>MUSIC_U</code>、<code>token</code>、<code>checkToken</code> 提交到 GitHub、截图或聊天记录。
-不要用本项目上传违规内容。
-只操作自己的账号，或已获得明确授权的账号。
-与上游的差异
-本项目基于 yuan-dev39/netease-dynamic-avatar：
-
-保留上游的 NOS 直传、跳过 <code>/upload/img/op</code> 的思路。
-新增歌单动态封面脚本 <code>set-playlist-cover.js</code>。
-歌单封面脚本增加页面内 ID 输入面板，避免 <code>prompt()</code> 导致文件选择器无法打开。
-歌单封面接口增加 <code>coverImgId</code> / <code>imgId</code>、<code>checkToken</code> / <code>csrf_token</code> 多组参数兼容尝试。
-两个脚本都保留回读字节、检查 ANMF 帧数的验证步骤。
-重写 README，补充限制、排查和安全说明。
-原项目的协议与逆向记录见 references/protocol.md。
-
-本仓库包含基于原项目修改的脚本，继续使用 MIT License。
-原始版权声明见 <code>LICENSE</code> 和 <code>NOTICE.md</code>。
-本项目与网易云音乐官方无关。使用前请确认你拥有对应账号和歌单的操作权限。
+- NOS 直传方案与协议记录来自 [yuan-dev39/netease-dynamic-avatar](https://github.com/yuan-dev39/netease-dynamic-avatar)（MIT）。
+- 本项目使用 MIT License，详见 [LICENSE](LICENSE) 与 [NOTICE.md](NOTICE.md)。
+- 与网易云音乐官方无关。
