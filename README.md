@@ -32,6 +32,8 @@ cargo build --release --locked
 
 单文件程序位于 `target\release\netease-avatar.exe`。界面及图标资源随 EXE 一起打包。
 
-本仓库沿用 [MIT 许可证](LICENSE)。早期脚本和桌面实现可在提交历史中查看。
+本项目基于 yuan-dev39/netease-dynamic-avatar
+本项目与网易云音乐官方无关。使用前请确认你拥有对应账号和歌单的操作权限。
+本仓库包含基于原项目修改的脚本，并继续沿用 [MIT 许可证](LICENSE)。早期脚本和桌面实现可在提交历史中查看。
 
 SSZJDDM · Xeron1337
