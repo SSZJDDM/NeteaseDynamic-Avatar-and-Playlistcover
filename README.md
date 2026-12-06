@@ -32,9 +32,6 @@ cargo build --release --locked
 
 单文件程序位于 `target\release\netease-avatar.exe`。界面及图标资源随 EXE 一起打包。
 
-## 贡献与致谢
-
-- [SSZJDDM](https://github.com/SSZJDDM) · 原仓库维护与早期实现。
-- [Xeron1337](https://github.com/Xeron1337) · 桌面程序重构、动图预览与单文件构建。
-
 本仓库沿用 [MIT 许可证](LICENSE)。早期脚本和桌面实现可在提交历史中查看。
+
+SSZJDDM · Xeron1337
